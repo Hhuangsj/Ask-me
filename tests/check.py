@@ -126,18 +126,32 @@ class Packages(unittest.TestCase):
                              len(smoke["CHECKS"]) - passed)
             self.assertIn("UNVERIFIED ChEMBL TimeoutError", lines)
 
-    def test_quick_reference(self):
-        top = read(ROOT / "README.md").split("## 安装与共存")[0]
-        index, quick = top.split('<a id="quick-reference"></a>')
+    def test_skill_guide(self):
+        index = read(ROOT / "README.md").split('<a id="quick-reference"></a>')[0]
         groups = [
             ("总入口", "ask-me"), ("需求对齐", "in-your-own-words sharpen reframe"),
             ("结论阐述", "how why show-me-your-work"), ("Agent 分工", "architect arena swarm interrogate"),
             ("持续改进", "correct reflect automate-me no-prose"),
         ]
-        self.assertIn("| 分类 | 技能 |", index)
-        for label, names in groups:
-            links = "、".join(f"[{name}](skills/{name}/SKILL.md)" for name in names.split())
-            self.assertIn(f"| {label} | {links} |", index)
+        expected = [(label, name) for label, names in groups for name in names.split()]
+        rows = [line for line in index.splitlines() if line.startswith("|")]
+        self.assertEqual(rows[:2], ["| 分类 | 技能 | 什么时候用、会得到什么 |", "| --- | --- | --- |"])
+        self.assertEqual(len(rows[2:]), len(expected))
+        for row, (label, name) in zip(rows[2:], expected):
+            with self.subTest(skill=name):
+                category, link, content = (cell.strip() for cell in row.strip("|").split("|"))
+                self.assertEqual(category, label)
+                target = f"skills/{name}/SKILL.md"
+                self.assertEqual(link, f"[{name}]({target})")
+                self.assertTrue((ROOT / target).is_file())
+                explanation, example = content.split("<br>")
+                self.assertRegex(explanation, r"[一-鿿].+，.+。$")
+                prefix = "$ask-me " if name == "ask-me" else f"$ask-me 用 {name} "
+                self.assertRegex(example, rf"^`{re.escape(prefix)}[^`]+[。？]`$")
+
+    def test_quick_reference(self):
+        top = read(ROOT / "README.md").split("## 安装与共存")[0]
+        _, quick = top.split('<a id="quick-reference"></a>')
         general, science = quick.split("### 生命科学常问")
         self.assertEqual(set(re.findall(r"\| `\$([a-z-]+)` \|", general)), MODES | {"ask-me"})
         for source in ("PubMed", "PMC", "bioRxiv", "PubChem", "ChEMBL", "BindingDB", "UniProt",

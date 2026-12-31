@@ -1,14 +1,28 @@
 # $Ask-me
 
-平常只记 `$ask-me`。简单任务直接问，例如“6 乘 7 是多少？” 想指定做法或查证来源时，复制下表第二列即可。**只给计划**会停在方案，不查库、不派发。写明**允许实际分工并执行**后，有授权和工具才派发，否则由一个 Agent 顺序完成并说明。
+平常只记 `$ask-me`。简单任务直接问，例如“6 乘 7 是多少？” 想指定做法时，复制下表中的示例即可，只装入口也能用。
 
-| 分类 | 技能 |
-| --- | --- |
-| 总入口 | [ask-me](skills/ask-me/SKILL.md) |
-| 需求对齐 | [in-your-own-words](skills/in-your-own-words/SKILL.md)、[sharpen](skills/sharpen/SKILL.md)、[reframe](skills/reframe/SKILL.md) |
-| 结论阐述 | [how](skills/how/SKILL.md)、[why](skills/why/SKILL.md)、[show-me-your-work](skills/show-me-your-work/SKILL.md) |
-| Agent 分工 | [architect](skills/architect/SKILL.md)、[arena](skills/arena/SKILL.md)、[swarm](skills/swarm/SKILL.md)、[interrogate](skills/interrogate/SKILL.md) |
-| 持续改进 | [correct](skills/correct/SKILL.md)、[reflect](skills/reflect/SKILL.md)、[automate-me](skills/automate-me/SKILL.md)、[no-prose](skills/no-prose/SKILL.md) |
+**只给计划**会停在方案，不查库、不派发。写明**允许实际分工并执行**后，有授权和工具才派发，否则由一个 Agent 顺序完成并说明。
+
+## 15 个技能怎么选
+
+| 分类 | 技能 | 什么时候用、会得到什么 |
+| --- | --- | --- |
+| 总入口 | [ask-me](skills/ask-me/SKILL.md) | 不确定选哪项时，直接说目标。入口按需选方法，交付结果或指出关键缺口。<br>`$ask-me 把茶 12 元、书 30 元按类别汇总成表。` |
+| 需求对齐 | [in-your-own-words](skills/in-your-own-words/SKILL.md) | 开工前怕理解有偏差时，复述目标和范围，举一个验收例子。<br>`$ask-me 用 in-your-own-words 只复述“按订单号去重，保留最新一条”。` |
+| 需求对齐 | [sharpen](skills/sharpen/SKILL.md) | 准备交办时，把模糊要求改写成含输入、交付物和验收标准的任务指令。<br>`$ask-me 用 sharpen 把“整理退款记录”改成可交办的指令。` |
+| 需求对齐 | [reframe](skills/reframe/SKILL.md) | 拿不准手段是否合适时，保留目标，换个专业视角提出新问题和验证办法。<br>`$ask-me 用 reframe 从用户体验角度重问“怎样多发提醒来减少漏签”。` |
+| 结论阐述 | [how](skills/how/SKILL.md) | 想弄懂流程时，追踪一份输入，列出触发条件、每步变化和最终结果。<br>`$ask-me 用 how 解释满 100 减 20 时，99 元和 100 元各付多少。` |
+| 结论阐述 | [why](skills/why/SKILL.md) | 追溯决策时，查当时的记录，列出已证实的理由、可能解释和证据缺口。<br>`$ask-me 用 why 判断“客单价 90 元”能否解释满减门槛定为 100 元。` |
+| 结论阐述 | [show-me-your-work](skills/show-me-your-work/SKILL.md) | 需要别人复核结果时，列出数据出处、实际操作、检查结果和复验步骤。<br>`$ask-me 用 show-me-your-work 核对订单 A 满 100 减 20，原价 120，实付 100。` |
+| Agent 分工 | [architect](skills/architect/SKILL.md) | 多个模块要交接时，划清谁能改哪些数据，交付接口草案和失败处理方案。<br>`$ask-me 用 architect 设计订单和库存的扣减接口，考虑重复请求。` |
+| Agent 分工 | [arena](skills/arena/SKILL.md) | 同一问题有多个独立方案时，按统一标准比较，给出推荐理由或说明为何都不合格。<br>`$ask-me 用 arena 选两天内能送达的方案。甲 30 元三天，乙 40 元一天。` |
+| Agent 分工 | [swarm](skills/swarm/SKILL.md) | 需要分头完成同一份交付物时，拆分任务，列出依赖、汇总负责人和验收办法。<br>`$ask-me 用 swarm 把 60 条反馈分批整理成一份报告，只给分工计划。` |
+| Agent 分工 | [interrogate](skills/interrogate/SKILL.md) | 要检验现有结论时，用原始证据和反例交叉审查，列出问题、影响和复验方法。<br>`$ask-me 用 interrogate 核查“所有包裹都已签收”。甲已签收，乙仍在途。` |
+| 持续改进 | [correct](skills/correct/SKILL.md) | 同类错误反复出现时，找出最早能拦住它的步骤，给出检查规则和回归用例。<br>`$ask-me 用 correct 处理两次导入都丢掉编号前导零的问题，只给建议。` |
+| 持续改进 | [reflect](skills/reflect/SKILL.md) | 一次任务结束后，复盘返工原因，提出技能修订位置、候选文本和验收办法。<br>`$ask-me 用 reflect 复盘漏看币种导致的返工，只提修订建议。` |
+| 持续改进 | [automate-me](skills/automate-me/SKILL.md) | 想复用日常操作时，从授权样本提炼流程草案，标出例外和需要人工决定的步骤。<br>`$ask-me 用 automate-me 仅从“发票号一致归档、不符退回”两例提炼流程。` |
+| 持续改进 | [no-prose](skills/no-prose/SKILL.md) | 已有规则太长时，合并重复要求，交付保留阈值、例外和禁令的短版。<br>`$ask-me 用 no-prose 精简“超过 500 元需审批，差旅费一律审批，禁止代签”。` |
 
 [常用速查表](#quick-reference) · [生命科学常问](#生命科学常问) · [生命科学技能目录与 46 项覆盖对照](life-sciences/README.md)
 
