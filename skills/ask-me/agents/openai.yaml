@@ -1,4 +1,4 @@
 interface:
   display_name: "$Ask-me"
-  short_description: "按需对齐目标和验收条件，用证据解释结论，安排分工与复核"
+  short_description: "对齐目标、解释结论、安排分工，按需查证生命科学文献与数据库"
   default_prompt: "用 $ask-me 帮我确认交付目标，指出影响验收的缺口并处理能直接完成的部分。"
