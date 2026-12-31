@@ -1,6 +1,6 @@
 ---
 name: ask-me
-description: 按需对齐需求、解释结论、安排 Agent 分工或查证生命科学文献、化合物、靶点与临床试验。支持在 Ask-me 内点名工作方式。普通明确的小任务直接处理。
+description: 按需对齐需求、解释结论、安排 Agent 分工或查证生命科学文献、分子与结构、基因与变异、表达、群体关联、组学数据集及临床证据。支持在 Ask-me 内点名工作方式。普通明确的小任务直接处理。
 ---
 
 # $Ask-me
@@ -19,7 +19,7 @@ description: 按需对齐需求、解释结论、安排 Agent 分工或查证生
 
 | 需要解决的问题 | 读取 |
 | --- | --- |
-| 要查证生命科学文献、化合物、靶点或试验记录 | [生命科学查证](references/life-sciences.md) |
+| 要查生命科学文献、数据库、队列或试验记录 | [生命科学查证](references/life-sciences.md) |
 | 我们对目标和验收的理解一致吗 | [in-your-own-words](references/in-your-own-words.md) |
 | 怎样写成可以直接交办的任务 | [sharpen](references/sharpen.md) |
 | 换个专业视角，问题该怎么问 | [reframe](references/reframe.md) |
@@ -35,7 +35,7 @@ description: 按需对齐需求、解释结论、安排 Agent 分工或查证生
 | 如何缩短规则又保留限制 | [no-prose](references/no-prose.md) |
 | 如何让别人核验决策和结果 | [show-me-your-work](references/show-me-your-work.md) |
 
-涉及生命科学时，只有需要检索、核查证据或拟定检索方案才读相应说明。只要方案就不查询、不派发。实际查证时先核对本轮可用插件，只向获准来源提交必要的公开检索词。不得外发私有材料。
+涉及生命科学时，只有需要检索、核查证据或拟定检索方案才读相应说明。只要方案就不查询、不派发。只读包内索引指向的相关文件，无须安装其他技能。实际查证只向获准的公开来源提交必要的公开检索词，不外发私有材料。缺网时给出检索条件，标明未核验。
 
 ## 交付
 

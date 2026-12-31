@@ -1,9 +1,12 @@
 """Exercise independent installs and the entry's complete package, using Python 3.9+."""
+import io
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 
@@ -12,10 +15,18 @@ MODES = set("""
 in-your-own-words sharpen reframe how why architect arena swarm interrogate
 correct reflect automate-me no-prose show-me-your-work
 """.split())
-SOURCES = {
-    "PubMed": "ncbi-entrez", "PMC": "ncbi-pmc", "bioRxiv": "biorxiv",
-    "ChEMBL": "chembl", "PubChem": "pubchem-pug", "BindingDB": "bindingdb",
-    "UniProt": "uniprot", "Open Targets": "opentargets", "ClinicalTrials.gov": "clinicaltrials",
+SCIENCE = {
+    "bio-literature": "ncbi-entrez ncbi-pmc biorxiv",
+    "bio-compounds": "pubchem-pug chebi chembl bindingdb",
+    "bio-proteins": "uniprot rcsb-pdb alphafold",
+    "bio-functions": "quickgo reactome rhea string",
+    "bio-genomes": "ensembl ncbi-datasets eva ipd rnacentral",
+    "bio-variants": "gnomad-graphql clinvar-variation pharmgkb",
+    "bio-associations": "efo-ontology gwas-catalog opentargets epigraphdb",
+    "bio-cohorts": "biobankjapan-phewas finngen-phewas tpmi-phewas ukb-topmed-phewas genebass-gene-burden",
+    "bio-expression": "gtex-eqtl eqtl-catalogue bgee human-protein-atlas cellxgene encode",
+    "bio-archives": "biostudies-arrayexpress pride proteomexchange metabolights mgnify",
+    "bio-clinical": "clinicaltrials ncbi-clinicaltables civic cbioportal",
 }
 
 
@@ -54,28 +65,85 @@ class Packages(unittest.TestCase):
         self.assertIn('display_name: "$Ask-me"', ui)
         self.assertIn("$ask-me ", ui)
 
-    def test_life_sciences_in_entry(self):
-        self.assertEqual(install(self.root).returncode, 0)
-        guide = read(self.root / "ask-me/references/life-sciences.md")
-        for plugin in ("life-sciences-literature", "life-sciences-databases"):
-            self.assertIn(plugin, guide)
+    def test_science_coverage_and_installation(self):
+        entry = self.root / "entry"
+        self.assertEqual(install(entry).returncode, 0)
+        references = entry / "ask-me/references"
+        guide = read(references / "life-sciences.md")
+        catalog = read(ROOT / "life-sciences/README.md")
         rows = re.findall(
-            r"^\| \[([^]]+)\]\(https://[^)]+\) \| `life-sciences-([a-z]+):([\w-]+)-skill` \|",
-            guide, re.M,
+            r"^\| `([\w-]+)-skill` \| (\[[^]]+\]\(https://[^)]+\)) \| \[([\w-]+)\]\(([^)]+)\) \|",
+            catalog, re.M,
         )
-        expected = [(source, "literature" if source in {"PubMed", "PMC", "bioRxiv"}
-                     else "databases", name) for source, name in SOURCES.items()]
-        self.assertCountEqual(rows, expected)
-        for term in ("公开回退", "未连接", "不得向插件或网站传送", "检索日期", "实测", "计算预测"):
-            self.assertIn(term, guide)
+        self.assertEqual(len(rows), 46)
+        self.assertEqual(len({key for key, *_ in rows}), 46)
+        self.assertEqual({p.parent.name for p in (ROOT / "life-sciences").glob("*/SKILL.md")}, set(SCIENCE))
+        routes = re.findall(r"\]\(life-sciences/([\w-]+)\.md\)", guide)
+        self.assertCountEqual(routes, list(SCIENCE))
+        self.assertIn("不能把请求失败当作零命中", guide)
+        for name, keys in SCIENCE.items():
+            with self.subTest(name=name):
+                dest = self.root / name
+                result = install(dest, name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(list(dest.iterdir()), [dest / name])
+                skill = read(dest / name / "SKILL.md")
+                self.assertEqual(skill.splitlines()[1], f"name: {name}")
+                body = skill.split("---\n", 2)[2].strip()
+                self.assertEqual(body, read(references / "life-sciences" / f"{name}.md").strip())
+                for phrase in ("公开只读", "不上传", "未核验", "检索日期", "证据类型", "示例"):
+                    self.assertIn(phrase, body)
+                matched = [(k, link, path) for k, link, group, path in rows if group == name]
+                self.assertCountEqual([key for key, _, _ in matched], keys.split())
+                for _, link, path in matched:
+                    self.assertEqual(path, f"{name}/SKILL.md")
+                    self.assertIn("## " + link, body)
+                    self.assertIn(link.split("]")[0][1:], guide)
+        mixed = self.root / "mixed"
+        self.assertEqual(install(mixed, "why", "bio-clinical", "bio-clinical").returncode, 0)
+        self.assertEqual({p.name for p in mixed.iterdir()}, {"why", "bio-clinical"})
+        self.assertNotEqual(install(mixed, "bio-cohorts", "bio-clinical").returncode, 0)
+        self.assertFalse((mixed / "bio-cohorts").exists())
+
+    def test_offline_and_partial_lookup(self):
+        smoke = runpy.run_path(str(ROOT / "tests/public_lookup.py"))
+
+        def offline(url):
+            raise TimeoutError()
+
+        def partial(url):
+            if "pubchem." in url:
+                return {"PropertyTable": {"Properties": [{"CID": 2244, "InChIKey": smoke["KEY"]}]}}
+            return offline(url)
+
+        for fetch, passed in [(offline, 0), (partial, 1)]:
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertNotEqual(smoke["main"](fetch), 0)
+            lines = output.getvalue().splitlines()
+            self.assertEqual(sum(line.startswith("VERIFIED ") for line in lines), passed)
+            self.assertEqual(sum(line.startswith("UNVERIFIED ") for line in lines),
+                             len(smoke["CHECKS"]) - passed)
+            self.assertIn("UNVERIFIED ChEMBL TimeoutError", lines)
 
     def test_quick_reference(self):
         top = read(ROOT / "README.md").split("## 安装与共存")[0]
-        general, science = top.split("### 生命科学常问")
+        index, quick = top.split('<a id="quick-reference"></a>')
+        groups = [
+            ("总入口", "ask-me"), ("需求对齐", "in-your-own-words sharpen reframe"),
+            ("结论阐述", "how why show-me-your-work"), ("Agent 分工", "architect arena swarm interrogate"),
+            ("持续改进", "correct reflect automate-me no-prose"),
+        ]
+        self.assertIn("| 分类 | 技能 |", index)
+        for label, names in groups:
+            links = "、".join(f"[{name}](skills/{name}/SKILL.md)" for name in names.split())
+            self.assertIn(f"| {label} | {links} |", index)
+        general, science = quick.split("### 生命科学常问")
         self.assertEqual(set(re.findall(r"\| `\$([a-z-]+)` \|", general)), MODES | {"ask-me"})
-        for source in SOURCES:
+        for source in ("PubMed", "PMC", "bioRxiv", "PubChem", "ChEMBL", "BindingDB", "UniProt",
+                       "Open Targets", "ClinicalTrials.gov"):
             self.assertIn(source, science)
-        for row in top.splitlines():
+        for row in quick.splitlines():
             if row.startswith("| ") and not row.startswith(("| ---", "| 我想")):
                 _, goal, prompt, shortcut, result, _ = row.split("|")
                 self.assertTrue(goal.strip() and shortcut.strip() and result.strip())

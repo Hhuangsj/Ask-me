@@ -2,11 +2,21 @@
 
 平常只记 `$ask-me`。简单任务直接问，例如“6 乘 7 是多少？” 想指定做法或查证来源时，复制下表第二列即可。**只给计划**会停在方案，不查库、不派发。写明**允许实际分工并执行**后，有授权和工具才派发，否则由一个 Agent 顺序完成并说明。
 
+| 分类 | 技能 |
+| --- | --- |
+| 总入口 | [ask-me](skills/ask-me/SKILL.md) |
+| 需求对齐 | [in-your-own-words](skills/in-your-own-words/SKILL.md)、[sharpen](skills/sharpen/SKILL.md)、[reframe](skills/reframe/SKILL.md) |
+| 结论阐述 | [how](skills/how/SKILL.md)、[why](skills/why/SKILL.md)、[show-me-your-work](skills/show-me-your-work/SKILL.md) |
+| Agent 分工 | [architect](skills/architect/SKILL.md)、[arena](skills/arena/SKILL.md)、[swarm](skills/swarm/SKILL.md)、[interrogate](skills/interrogate/SKILL.md) |
+| 持续改进 | [correct](skills/correct/SKILL.md)、[reflect](skills/reflect/SKILL.md)、[automate-me](skills/automate-me/SKILL.md)、[no-prose](skills/no-prose/SKILL.md) |
+
+[常用速查表](#quick-reference) · [生命科学常问](#生命科学常问) · [生命科学技能目录与 46 项覆盖对照](life-sciences/README.md)
+
 <a id="quick-reference"></a>
 
 ## 常用速查表
 
-只装入口就能使用全部示例。第三列的 `$…` 是另装对应技能后的可选快捷指令。生命科学用普通来源名限定范围，无需记插件命令。
+只装入口就能使用全部示例。第三列的 `$…` 是另装对应技能后的可选快捷指令。生命科学用普通来源名限定范围，无需额外安装。
 
 | 我想做什么 | 复制给助手 | 可选快捷指令 | 预期结果 |
 | --- | --- | --- | --- |
@@ -40,7 +50,7 @@
 | 预测有无实验支持 | `$ask-me 查人 APP 的 UniProt 注释，举例区分实验支持和计算预测。` | 只查 P05067 | 证据标签与对应文献，缺证据就注明 |
 | 试验进展 | `$ask-me 查 NCT04280705 的状态、主要终点、最后更新和结果发布情况。` | 仅 ClinicalTrials.gov | 区分登记、试验完成和临床结果 |
 
-查证时给来源链接、标识、检索日期和证据类型。优先调用本轮可用的 **Life Sciences Literature** 和 **Life Sciences Databases**，按需使用已启用的专项技能。未连接或调用失败会说明缺口，允许联网时可标注“公开回退”后只读查证。要求“只用已连接插件”时不走回退。不得外发私有资料。详见[来源和调用步骤](skills/ask-me/references/life-sciences.md)。
+[生命科学分区](life-sciences/README.md)按 11 个领域整理了 46 项公开查询，从文献、分子和结构到人群关联、基因表达及组学数据集。入口按需读取[内置索引](skills/ask-me/references/life-sciences.md)和对应说明。联网时只读公开资料，列出来源链接、标识、检索日期与证据类型，区分实验、预测和关联。缺网或来源受限时注明未核验项并给出查询条件，不外发私人资料。
 
 ## 安装与共存
 
@@ -56,13 +66,16 @@
 python install.py ~/.agents/skills
 python install.py ~/.agents/skills why swarm
 python install.py ~/.agents/skills all
+python install.py ~/.agents/skills bio-literature bio-compounds
 ```
+
+第一条只装入口。`all` 沿用原有含义，只装表中的 15 项。最后一条可选，单独安装文献和化合物技能后可直接用 `$bio-literature` 和 `$bio-compounds`。也可从[独立目录](life-sciences/)复制所需文件夹。无需额外安装就能用 `$ask-me` 查询同样的来源。
 
 重新加载技能或新开会话，检查列表中的名称和路径。试输入 `$ask-me 用一句话复述：把本周支出按类别汇总，不列明细。` 应只得到一句目标复述。
 
 **升级入口**时先在扫描目录外试装，核对新版目录。将旧 `ask-me` 整个备份到扫描范围外，再把试装的 `ask-me` 放到原位，重新加载并试问。若有自定义内容先比对保留。要恢复就把新版移出，再放回备份。其余专项未变时可以保留。不要只替换 `SKILL.md`。
 
-界面可能显示 `$Ask-me`，规范调用名为小写 `$ask-me`。安装本项目不会连接插件、修改权限或改动客户端停用规则。连接插件后新开会话，核对可用技能及工具。插件如有变更，以实际清单为准。
+界面可能显示 `$Ask-me`，规范调用名为小写 `$ask-me`。安装本项目不修改权限或客户端停用规则。
 
 ## 三个例子
 
@@ -88,4 +101,4 @@ python install.py ~/.agents/skills all
 
 ## 验证
 
-运行 `python tests/check.py` 离线检查安装、升级、重名保护、引用和速查表。按[场景清单](tests/scenarios.md)在客户端分别检查有无插件时的行为。可选的 `python tests/public_lookup.py` 只向公开接口查询固定的论文和化合物编号，检查真实返回，不测试插件连接。
+运行 `python tests/check.py` 离线检查入口、独立安装、升级、重名保护、引用、覆盖对照及断网处理。按[场景清单](tests/scenarios.md)核对客户端回答。可选的 `python tests/public_lookup.py` 用固定公开编号核对真实记录，需联网。

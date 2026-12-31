@@ -5,18 +5,25 @@ from pathlib import Path
 
 
 def main():
-    source = Path(__file__).resolve().parent / "skills"
-    available = {p.name: p for p in source.iterdir() if (p / "SKILL.md").is_file()}
+    repo = Path(__file__).resolve().parent
+    core = repo / "skills"
+    science = repo / "life-sciences"
+    available = {p.name: p for p in core.iterdir() if (p / "SKILL.md").is_file()}
+    core_names = sorted(available)
+    for folder in science.glob("bio-*"):
+        if (folder / "SKILL.md").is_file():
+            available[folder.name] = folder
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="Skill root for your client")
-    parser.add_argument("names", nargs="*", help="Default: ask-me. Use all for every skill.")
+    parser.add_argument("names", nargs="*", help="Default: ask-me. Use all for core skills only. "
+                        "Choose optional science skills by name, e.g. bio-literature.")
     args = parser.parse_args()
     root = args.destination.expanduser().resolve()
-    if source == root or source in root.parents:
+    if any(source == root or source in root.parents for source in (core, science)):
         parser.error("Choose a destination outside the source tree.")
     names = args.names or ["ask-me"]
     if names == ["all"]:
-        names = sorted(available)
+        names = core_names
     for name in dict.fromkeys(names):
         if name not in available:
             parser.error(f"Unknown skill: {name}")
